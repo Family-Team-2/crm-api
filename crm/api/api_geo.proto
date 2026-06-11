@@ -1,0 +1,35 @@
+edition = "2023";
+
+package crm.api;
+
+import "crm/geo.proto";
+import "crm/list.proto";
+
+message APIGeoServiceListRequest {
+  // Pagination, filtering and sorting (limit ≤ 500).
+  crm.ListOptions options = 1;
+}
+message APIGeoServiceListResponse {
+  // Geo records for the requested page.
+  repeated crm.Geo geos = 1;
+  // Total number of matching records (when requested).
+  crm.ListMetadata meta = 2;
+}
+
+message APIGeoServiceAllRequest {}
+message APIGeoServiceAllResponse {
+  // All geo records (unpaginated).
+  repeated crm.Geo geos = 1;
+}
+
+// Geographic reference data (countries/regions).
+service APIGeoService {
+  // Returns geo records matching the filters, with pagination.
+  rpc List(APIGeoServiceListRequest) returns (APIGeoServiceListResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // Returns the full geo reference in one response (no pagination).
+  rpc All(APIGeoServiceAllRequest) returns (APIGeoServiceAllResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}

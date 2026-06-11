@@ -1,0 +1,25 @@
+edition = "2023";
+
+package crm.api;
+
+import "crm/analytics/analytics.proto";
+import "crm/list.proto";
+
+message APIAnalyticsServiceQueryRequest {
+  // Query definition: grouping, metrics, date range and filters.
+  crm.analytics.AnalyticsQuery query = 1;
+}
+message APIAnalyticsServiceQueryResponse {
+  // Aggregated rows, one per group bucket.
+  repeated crm.analytics.AnalyticsRow rows = 1;
+  // Total number of rows (when requested).
+  crm.ListMetadata meta = 2;
+}
+
+// Aggregated analytics over clicks and conversions.
+service APIAnalyticsService {
+  // Returns aggregated metric rows grouped by the query (clicks, conversions, revenue, EPC/CR, …). No PII.
+  rpc Query(APIAnalyticsServiceQueryRequest) returns (APIAnalyticsServiceQueryResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}

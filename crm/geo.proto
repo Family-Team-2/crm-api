@@ -1,0 +1,77 @@
+edition = "2023";
+
+package crm;
+
+import "crm/list.proto";
+import "crm/entity.proto";
+
+message GeoFields {
+  string name = 1;
+  string country_code = 2;
+}
+
+message Geo {
+  Entity entity = 1;
+  GeoFields fields = 2;
+}
+
+message GeoServiceAllRequest {}
+message GeoServiceAllResponse {
+    repeated Geo geos = 1;
+}
+
+// List
+message GeoServiceListRequest {
+    ListOptions options = 1;
+}
+message GeoServiceListResponse {
+    repeated Geo geos = 1;
+    ListMetadata meta = 2;
+}
+
+// Get
+message GeoServiceGetRequest {
+  string id = 1;
+}
+message GeoServiceGetResponse {
+  Geo geo = 1;
+}
+
+// Create
+message GeoServiceCreateRequest {
+  GeoFields fields = 1;
+}
+message GeoServiceCreateResponse {
+  Geo geo = 1;
+}
+
+// Update
+message GeoServiceUpdateRequest {
+  string id = 1;
+  GeoFields fields = 2;
+}
+message GeoServiceUpdateResponse {
+  Geo geo = 1;
+}
+
+// Delete
+message GeoServiceDeleteRequest {
+  string id = 1;
+}
+message GeoServiceDeleteResponse {}
+
+// RPC
+service GeoService {
+  rpc Get(GeoServiceGetRequest) returns (GeoServiceGetResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc List(GeoServiceListRequest) returns (GeoServiceListResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc All(GeoServiceAllRequest) returns (GeoServiceAllResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc Create(GeoServiceCreateRequest) returns (GeoServiceCreateResponse) {}
+  rpc Update(GeoServiceUpdateRequest) returns (GeoServiceUpdateResponse) {}
+  rpc Delete(GeoServiceDeleteRequest) returns (GeoServiceDeleteResponse) {}
+}
