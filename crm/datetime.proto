@@ -1,0 +1,58 @@
+edition = "2023";
+
+package crm;
+
+// PlainDateTime describes an UNIX-like time instant.
+message PlainDateTime {
+  int64 seconds = 1;
+  uint32 nanos = 2;
+}
+
+// ZonedDateTime describes an UNIX-like time instant
+// in a specific timezone.
+message ZonedDateTime {
+  int64 seconds = 1;
+  uint32 nanos = 2;
+  string timezone = 3;
+}
+
+// DateTimeSlice describes an interval that consists of two ZonedDateTimes.
+message DateTimeSlice {
+  ZonedDateTime start = 1;
+  ZonedDateTime end = 2;
+}
+
+// DateTimeRange describes a flexible datetime interval.
+message DateTimeRange {
+  oneof range_oneof {
+    Period period = 1;
+    DateTimeSlice slice = 2;
+    bool all = 3;
+  }
+}
+
+// PeriodUnit is an unit of time.
+enum PeriodUnit {
+  PERIOD_UNIT_UNSPECIFIED = 0;
+  PERIOD_UNIT_SECOND = 1;
+  PERIOD_UNIT_MINUTE = 2;
+  PERIOD_UNIT_HOUR = 3;
+  PERIOD_UNIT_DAY = 4;
+  PERIOD_UNIT_WEEK = 5;
+  PERIOD_UNIT_MONTH = 6;
+  PERIOD_UNIT_QUARTER = 7;
+  PERIOD_UNIT_YEAR = 8;
+}
+
+// Period is a sliding datetime interval.
+message Period {
+  PeriodUnit unit = 1;
+  uint64 count = 2;
+  bool current = 3;
+}
+
+// Duration is a fixed span of time.
+message Duration {
+  int64 seconds = 1;
+  uint32 nanos = 2;
+}

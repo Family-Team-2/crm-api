@@ -1,0 +1,17 @@
+edition = "2023";
+
+package crm;
+
+import "crm/datetime.proto";
+
+message Entity {
+  string id = 1;
+  PlainDateTime created_at = 2;
+  PlainDateTime updated_at = 3;
+  uint64 version = 4;
+}
+
+message SimpleEntity {
+    int64 id = 1;
+    PlainDateTime created_at = 2;
+}

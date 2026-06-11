@@ -1,0 +1,25 @@
+edition = "2023";
+
+package crm.api;
+
+import "crm/conversion/conversion.proto";
+import "crm/list.proto";
+
+message APIConversionServiceListRequest {
+  // Pagination, filtering and sorting (limit ≤ 500).
+  crm.ListOptions options = 1;
+}
+message APIConversionServiceListResponse {
+  // Conversion records for the requested page.
+  repeated crm.conversion.Conversion conversions = 1;
+  // Total number of matching records (when requested).
+  crm.ListMetadata meta = 2;
+}
+
+// Conversions (postback events) with payout and status.
+service APIConversionService {
+  // Returns conversion records matching the filters, with pagination.
+  rpc List(APIConversionServiceListRequest) returns (APIConversionServiceListResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}

@@ -1,0 +1,25 @@
+edition = "2023";
+
+package crm.api;
+
+import "crm/click.proto";
+import "crm/list.proto";
+
+message APIClickServiceListRequest {
+  // Pagination, filtering and sorting (limit ≤ 500).
+  crm.ListOptions options = 1;
+}
+message APIClickServiceListResponse {
+  // Click records for the requested page.
+  repeated crm.Click clicks = 1;
+  // Total number of matching records (when requested).
+  crm.ListMetadata meta = 2;
+}
+
+// Raw click events.
+service APIClickService {
+  // Returns individual click records matching the filters, with pagination.
+  rpc List(APIClickServiceListRequest) returns (APIClickServiceListResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}

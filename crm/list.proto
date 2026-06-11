@@ -1,0 +1,69 @@
+edition = "2023";
+
+package crm;
+
+import "google/protobuf/any.proto";
+
+enum ListSortOrder {
+  LIST_SORT_ORDER_UNSPECIFIED = 0;
+  LIST_SORT_ORDER_DESC = 1;
+  LIST_SORT_ORDER_ASC = 2;
+}
+
+message ListSort {
+  string column = 1;
+  ListSortOrder order = 2;
+}
+
+enum ListFilterOperator {
+  LIST_FILTER_OPERATOR_UNSPECIFIED = 0;
+  LIST_FILTER_OPERATOR_EQ = 1;
+  LIST_FILTER_OPERATOR_NE = 2;
+  LIST_FILTER_OPERATOR_MATCH = 3;
+  LIST_FILTER_OPERATOR_NOTMATCH = 4;
+}
+
+enum ListFilterGroupOperator {
+  LIST_FILTER_GROUP_OPERATOR_UNSPECIFIED = 0;
+  LIST_FILTER_GROUP_OPERATOR_AND = 1;
+  LIST_FILTER_GROUP_OPERATOR_OR = 2;
+}
+
+message ListFilterGroup {
+  ListFilterGroupOperator operator = 1;
+  repeated ListFilter children = 2;
+}
+
+message ListFilterOperation {
+  string column = 1;
+  ListFilterOperator operator = 2;
+  oneof value_oneof {
+    string s = 3;
+    int64 i = 4;
+    uint64 u = 5;
+    double f = 6;
+    bool b = 7;
+    google.protobuf.Any custom = 8;
+  }
+}
+
+message ListFilter {
+  oneof filter_oneof {
+    ListFilterOperation operation = 1;
+    ListFilterGroup group = 2;
+    google.protobuf.Any custom = 3;
+  }
+}
+
+message ListOptions {
+  uint64 limit = 1;
+  uint64 offset = 2;
+  repeated ListSort sorts = 3;
+  repeated ListFilter filters = 4;
+  bool metadata = 5;
+  string search = 6;
+}
+
+message ListMetadata {
+  uint64 total_items = 1;
+}

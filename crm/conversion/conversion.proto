@@ -1,0 +1,85 @@
+edition = "2023";
+
+package crm.conversion;
+
+import "crm/cost.proto";
+import "crm/click.proto";
+import "crm/entity.proto";
+import "crm/list.proto";
+import "crm/affiliate/affiliate.proto";
+import "crm/affiliate/postback.proto";
+
+message ConversionFields {
+  crm.affiliate.PostbackStatus status = 1;
+  crm.Money                    payout = 2;
+}
+
+message Conversion {
+  crm.Entity      entity = 1;
+  ConversionFields   fields = 2;
+  crm.Click click  = 3;
+}
+
+enum ConversionLogEvent {
+  CONVERSION_LOG_EVENT_UNSPECIFIED = 0;
+  CONVERSION_LOG_EVENT_RECEIVED    = 1;
+  CONVERSION_LOG_EVENT_CREATED     = 2;
+  CONVERSION_LOG_EVENT_UPDATED     = 3;
+  CONVERSION_LOG_EVENT_REJECTED    = 4;
+  CONVERSION_LOG_EVENT_FAILED      = 5;
+}
+
+message ConversionLogFields {
+  ConversionLogEvent event         = 1;
+  string             reject_reason = 2;
+
+  string uri       = 3;
+  string source_ip = 4;
+
+  message Status {
+    crm.affiliate.PostbackStatus old = 1;
+    crm.affiliate.PostbackStatus new = 2;
+  }
+  Status status = 10;
+
+  message Payout {
+    crm.Money old = 1;
+    crm.Money new = 2;
+  }
+  Payout payout = 11;
+}
+
+message ConversionLog {
+  crm.SimpleEntity entity = 1;
+  ConversionLogFields fields = 2;
+  Conversion               conversion = 3;
+  crm.Click       click      = 4;
+  crm.affiliate.Affiliate affiliate   = 5;
+}
+
+// ConversionList
+message ConversionServiceListRequest {
+  crm.ListOptions options = 1;
+}
+message ConversionServiceListResponse {
+  repeated Conversion conversions = 1;
+  crm.ListMetadata    meta        = 2;
+}
+
+// ConversionLogList
+message ConversionServiceListLogsRequest {
+  crm.ListOptions options = 1;
+}
+message ConversionServiceListLogsResponse {
+  repeated ConversionLog conversion_logs = 1;
+  crm.ListMetadata       meta            = 2;
+}
+
+service ConversionService {
+  rpc List(ConversionServiceListRequest) returns (ConversionServiceListResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  };
+  rpc ListLogs(ConversionServiceListLogsRequest) returns (ConversionServiceListLogsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  };
+}

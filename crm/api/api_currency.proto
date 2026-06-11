@@ -1,0 +1,19 @@
+edition = "2023";
+
+package crm.api;
+
+import "crm/currency.proto";
+
+message APICurrencyServiceListRequest {}
+message APICurrencyServiceListResponse {
+  // All currencies known to the system.
+  repeated crm.Currency currencies = 1;
+}
+
+// Currency reference data.
+service APICurrencyService {
+  // Returns the full currency reference (codes, rates).
+  rpc List(APICurrencyServiceListRequest) returns (APICurrencyServiceListResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}

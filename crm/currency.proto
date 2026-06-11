@@ -1,0 +1,52 @@
+edition = "2023";
+
+package crm;
+
+message Currency {
+  string code = 1;
+  string name = 2;
+  string symbol = 3;
+}
+
+// List
+message CurrencyServiceListRequest {}
+message CurrencyServiceListResponse {
+  repeated Currency currencies = 1;
+}
+
+// Get
+message CurrencyServiceGetRequest {
+  string code = 1;
+}
+message CurrencyServiceGetResponse {
+  Currency currency = 1;
+}
+
+// Convert
+message CurrencyServiceConvertRequest {
+  string code_from = 1;
+  string code_to = 2;
+  double amount = 3;
+}
+
+message CurrencyServiceConvertResponse {
+  double amount = 1;
+}
+
+// UpdateRates
+message CurrencyServiceUpdateRatesRequest {
+  string code = 1;
+}
+message CurrencyServiceUpdateRatesResponse {}
+
+// RPC
+service CurrencyService {
+  rpc List(CurrencyServiceListRequest) returns (CurrencyServiceListResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc Get(CurrencyServiceGetRequest) returns (CurrencyServiceGetResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc Convert(CurrencyServiceConvertRequest) returns (CurrencyServiceConvertResponse) {}
+  rpc UpdateRates(CurrencyServiceUpdateRatesRequest) returns (CurrencyServiceUpdateRatesResponse) {}
+}

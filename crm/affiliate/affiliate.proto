@@ -1,0 +1,158 @@
+edition = "2023";
+
+package crm.affiliate;
+
+import "crm/affiliate/postback.proto";
+
+import "crm/geo.proto";
+import "crm/entity.proto";
+
+enum AffiliateContactPlatform {
+  AFFILIATE_CONTACT_PLATFORM_UNSPECIFIED = 0;
+  AFFILIATE_CONTACT_PLATFORM_TELEGRAM = 1;
+  AFFILIATE_CONTACT_PLATFORM_EMAIL = 2;
+  AFFILIATE_CONTACT_PLATFORM_WEBSITE = 3;
+}
+
+message AffiliateContactFields {
+  string name = 1;
+  string job_title = 2;
+  AffiliateContactPlatform platform = 3;
+  string address = 4;
+}
+
+message AffiliateContact {
+  crm.Entity entity = 1;
+  AffiliateContactFields fields = 2;
+}
+
+message AffiliateLinkFields {
+  string name = 1;
+  string url = 2;
+}
+
+message AffiliateLink {
+  crm.Entity entity = 1;
+  AffiliateLinkFields fields = 2;
+}
+
+enum AffiliateType {
+  AFFILIATE_TYPE_UNSPECIFIED = 0;
+  AFFILIATE_TYPE_DIRECT = 1;
+  AFFILIATE_TYPE_PARTNER = 2;
+}
+
+message AffiliateFields {
+  string name = 1;
+  AffiliateType type = 2;
+  bool enabled = 3;
+  string comment = 4;
+  string website_url = 5;
+  map<string,string> default_offer_params = 6;
+}
+
+message Affiliate {
+  crm.Entity entity = 1;
+  AffiliateFields fields = 2;
+  crm.affiliate.AffiliatePostback postback = 3;
+  repeated crm.Geo geos = 4;
+  repeated AffiliateContact contacts = 5;
+  repeated AffiliateLink links = 6;
+}
+
+// List
+message AffiliateServiceListRequest {}
+message AffiliateServiceListResponse {
+  repeated Affiliate affiliates = 1;
+}
+
+// Get
+message AffiliateServiceGetRequest {
+  string id = 1;
+}
+message AffiliateServiceGetResponse {
+  Affiliate affiliate = 1;
+}
+
+// Create
+message AffiliateServiceCreateRequest {
+  AffiliateFields fields = 1;
+  repeated string geo_ids = 2;
+  repeated AffiliateContactFields contacts = 3;
+  repeated AffiliateLinkFields links = 4;
+  crm.affiliate.AffiliatePostback postback = 5;
+}
+message AffiliateServiceCreateResponse {
+  Affiliate affiliate = 1;
+}
+
+// Update
+message AffiliateServiceUpdateRequest {
+  string id = 1;
+  AffiliateFields fields = 2;
+  repeated string geo_ids = 3;
+
+  map<string, AffiliateContactFields> existing_contacts = 4;
+  repeated AffiliateContactFields new_contacts = 5;
+
+  map<string, AffiliateLinkFields> existing_links = 6;
+  repeated AffiliateLinkFields new_links = 7;
+
+  crm.affiliate.AffiliatePostback new_postback = 8;
+}
+
+message AffiliateServiceUpdateResponse {
+  Affiliate affiliate = 1;
+}
+
+// Delete
+message AffiliateServiceDeleteRequest {
+  string id = 1;
+}
+message AffiliateServiceDeleteResponse {}
+
+// RemovePostback
+message AffiliateServiceRemovePostbackRequest {
+  string id = 1;
+}
+message AffiliateServiceRemovePostbackResponse {}
+
+// AttachGeo
+message AffiliateServiceAttachGeoRequest {
+  string affiliate_id = 1;
+  string geo_id = 2;
+}
+message AffiliateServiceAttachGeoResponse {}
+
+// DetachGeo
+message AffiliateServiceDetachGeoRequest {
+  string affiliate_id = 1;
+  string geo_id = 2;
+}
+message AffiliateServiceDetachGeoResponse {}
+
+// SetGeos
+message AffiliateServiceSetGeosRequest {
+  string affiliate_id = 1;
+  repeated string geo_ids = 2;
+}
+message AffiliateServiceSetGeosResponse {}
+
+// RPC
+service AffiliateService {
+  rpc Get(AffiliateServiceGetRequest) returns (AffiliateServiceGetResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc List(AffiliateServiceListRequest) returns (AffiliateServiceListResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc Create(AffiliateServiceCreateRequest) returns (AffiliateServiceCreateResponse) {}
+  rpc Update(AffiliateServiceUpdateRequest) returns (AffiliateServiceUpdateResponse) {}
+  rpc Delete(AffiliateServiceDeleteRequest) returns (AffiliateServiceDeleteResponse) {}
+
+  rpc RemovePostback(AffiliateServiceRemovePostbackRequest) returns (AffiliateServiceRemovePostbackResponse) {}
+
+  rpc AttachGeo(AffiliateServiceAttachGeoRequest) returns (AffiliateServiceAttachGeoResponse) {}
+  rpc DetachGeo(AffiliateServiceDetachGeoRequest) returns (AffiliateServiceDetachGeoResponse) {}
+  rpc SetGeos(AffiliateServiceSetGeosRequest) returns (AffiliateServiceSetGeosResponse) {}
+}

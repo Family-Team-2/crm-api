@@ -1,0 +1,40 @@
+edition = "2023";
+
+package crm.affiliate;
+
+import "crm/datetime.proto";
+
+enum PostbackStatusType {
+  POSTBACK_STATUS_TYPE_UNSPECIFIED = 0;
+  POSTBACK_STATUS_TYPE_LEAD        = 1;
+  POSTBACK_STATUS_TYPE_REG         = 2;
+  POSTBACK_STATUS_TYPE_FTD         = 3;
+  POSTBACK_STATUS_TYPE_DEP         = 4;
+  POSTBACK_STATUS_TYPE_SALE        = 5;
+  POSTBACK_STATUS_TYPE_REJECTED    = 6;
+  POSTBACK_STATUS_TYPE_TRASH       = 7;
+
+  POSTBACK_STATUS_TYPE_CUSTOM = 100; // кастомный статус, который может быть любым
+}
+
+message PostbackStatus {
+  PostbackStatusType type   = 1;
+  string             custom = 2;
+}
+
+message AffiliatePostback {
+  string          affiliate_id = 1;
+  string          url_path          = 2; // only read
+  crm.Duration delay        = 3;
+
+    // алиасы для наших статусов конверсий, чтобы трекер понимал статусы партнеров
+  map<string, PostbackStatus>   status_aliases = 4;
+  repeated AffilatePostbackHook hooks          = 5;
+}
+
+// Чаще всего партнеру требуется несколько postback ссылок
+// и наша система будет хранить и выдавать ссылку под статус
+message AffilatePostbackHook {
+  PostbackStatus     status = 1;
+  map<string,string> params = 2;
+}

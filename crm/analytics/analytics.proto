@@ -1,0 +1,161 @@
+edition = "2023";
+
+package crm.analytics;
+
+import "crm/entity.proto";
+import "crm/list.proto";
+import "crm/datetime.proto";
+import "crm/click.proto";
+
+enum AnalyticsGroupBy {
+  ANALYTICS_GROUP_BY_UNSPECIFIED = 0;
+  ANALYTICS_GROUP_BY_DAY         = 1;
+  ANALYTICS_GROUP_BY_HOUR        = 2;
+  ANALYTICS_GROUP_BY_WEEK        = 3;
+  ANALYTICS_GROUP_BY_MONTH       = 4;
+  ANALYTICS_GROUP_BY_OFFER       = 5;
+  ANALYTICS_GROUP_BY_COUNTRY     = 6;
+  ANALYTICS_GROUP_BY_SUB1        = 7;
+  ANALYTICS_GROUP_BY_SUB2        = 8;
+  ANALYTICS_GROUP_BY_SUB3        = 9;
+  ANALYTICS_GROUP_BY_SUB4        = 10;
+  ANALYTICS_GROUP_BY_SUB5        = 11;
+  ANALYTICS_GROUP_BY_FLOW        = 12;
+}
+
+enum AnalyticsSortColumn {
+  ANALYTICS_SORT_COLUMN_UNSPECIFIED   = 0;
+  ANALYTICS_SORT_COLUMN_GROUP         = 1;
+  ANALYTICS_SORT_COLUMN_CLICKS        = 2;
+  ANALYTICS_SORT_COLUMN_UNIQUE_CLICKS = 3;
+  ANALYTICS_SORT_COLUMN_REG_COUNT     = 4;
+  ANALYTICS_SORT_COLUMN_LEAD_COUNT    = 5;
+  ANALYTICS_SORT_COLUMN_LEAD_REVENUE  = 6;
+  ANALYTICS_SORT_COLUMN_FTD_COUNT     = 7;
+  ANALYTICS_SORT_COLUMN_FTD_REVENUE   = 8;
+  ANALYTICS_SORT_COLUMN_RD_COUNT      = 9;
+  ANALYTICS_SORT_COLUMN_RD_REVENUE    = 10;
+  ANALYTICS_SORT_COLUMN_EPC           = 11;
+  ANALYTICS_SORT_COLUMN_CR            = 12;
+  ANALYTICS_SORT_COLUMN_UEPC          = 13;
+  ANALYTICS_SORT_COLUMN_FD_TO_REG     = 14;
+}
+
+message AnalyticsSort {
+  AnalyticsSortColumn column = 1;
+  crm.ListSortOrder   order  = 2;
+}
+
+// AnalyticsQuery describes filtering, grouping, sorting and pagination for an analytics report.
+// Array fields with no elements ⇒ filter not applied.
+message AnalyticsQuery {
+  // date_range.start.timezone defines the IANA timezone used for day/hour/week/month
+  // bucketing. start and end must share the same timezone.
+  crm.DateTimeSlice date_range = 1;
+  AnalyticsGroupBy  group_by   = 2;
+
+  repeated string         offer_ids     = 3;
+  repeated string         country_codes = 4;
+  repeated crm.DeviceType device_types  = 5;
+  string                  sub1          = 6;
+  string                  sub2          = 7;
+  string                  sub3          = 8;
+  string                  sub4          = 9;
+  string                  sub5          = 10;
+
+  AnalyticsSort sort = 11;
+
+  uint64 limit    = 12;
+  uint64 offset   = 13;
+  bool   metadata = 14;
+}
+
+message AnalyticsRow {
+  string group_key   = 1;
+  string group_label = 2;
+
+  // Set only for time-bucket groupings (DAY/HOUR/WEEK/MONTH).
+  crm.PlainDateTime bucket_start = 3;
+
+  uint64 clicks        = 4;
+  uint64 unique_clicks = 5;
+  uint64 reg_count     = 6;
+
+  uint64              lead_count   = 7;
+  map<string, double> lead_revenue = 8;
+
+  uint64              ftd_count   = 9;
+  map<string, double> ftd_revenue = 10;
+
+  uint64              rd_count   = 11;
+  map<string, double> rd_revenue = 12;
+
+  map<string, double> epc  = 13;
+  // cr is the conversion rate as a fraction in [0, 1]: reg_count / unique_clicks.
+  double              cr   = 14;
+  map<string, double> uepc = 15;
+  // fd_to_reg is the FD/REG ratio as a fraction in [0, 1]: ftd_count / reg_count.
+  double              fd_to_reg = 16;
+}
+
+message AnalyticsPresetFields {
+  string         name               = 1;
+  AnalyticsQuery query              = 2;
+  string         created_by_user_id = 3;
+}
+
+message AnalyticsPreset {
+  crm.Entity            entity = 1;
+  AnalyticsPresetFields fields = 2;
+}
+
+message AnalyticsServiceQueryRequest {
+  AnalyticsQuery query = 1;
+}
+
+message AnalyticsServiceQueryResponse {
+  repeated AnalyticsRow rows = 1;
+  crm.ListMetadata      meta = 2;
+}
+
+message AnalyticsServiceListPresetsRequest {}
+
+message AnalyticsServiceListPresetsResponse {
+  repeated AnalyticsPreset presets = 1;
+}
+
+message AnalyticsServiceCreatePresetRequest {
+  AnalyticsPresetFields fields = 1;
+}
+
+message AnalyticsServiceCreatePresetResponse {
+  AnalyticsPreset preset = 1;
+}
+
+message AnalyticsServiceUpdatePresetRequest {
+  string                id     = 1;
+  AnalyticsPresetFields fields = 2;
+}
+
+message AnalyticsServiceUpdatePresetResponse {
+  AnalyticsPreset preset = 1;
+}
+
+message AnalyticsServiceDeletePresetRequest {
+  string id = 1;
+}
+
+message AnalyticsServiceDeletePresetResponse {}
+
+service AnalyticsService {
+  rpc Query(AnalyticsServiceQueryRequest) returns (AnalyticsServiceQueryResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  rpc ListPresets(AnalyticsServiceListPresetsRequest) returns (AnalyticsServiceListPresetsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc CreatePreset(AnalyticsServiceCreatePresetRequest) returns (AnalyticsServiceCreatePresetResponse);
+  rpc UpdatePreset(AnalyticsServiceUpdatePresetRequest) returns (AnalyticsServiceUpdatePresetResponse);
+  rpc DeletePreset(AnalyticsServiceDeletePresetRequest) returns (AnalyticsServiceDeletePresetResponse);
+}

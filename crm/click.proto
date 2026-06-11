@@ -1,0 +1,78 @@
+edition = "2023";
+
+package crm;
+
+import "crm/datetime.proto";
+import "crm/list.proto";
+
+enum DeviceType {
+  DEVICE_TYPE_UNSPECIFIED = 0;
+  DEVICE_TYPE_MOBILE      = 1;
+  DEVICE_TYPE_DESKTOP     = 2;
+  DEVICE_TYPE_TABLET      = 3;
+}
+
+message Click {
+  string        id              = 1;
+  string        campaign_id     = 2;
+  string        flow_id         = 3;
+  string        offer_id        = 4;
+  string        uri             = 5;
+  string        ip              = 6;
+  string        user_agent      = 7;
+  string        lang            = 8;
+  string        referer         = 9;
+  string        destination_url = 10;
+  PlainDateTime created_at      = 11;
+
+  string              sub1         = 20;
+  string              sub2         = 21;
+  string              sub3         = 22;
+  string              sub4         = 23;
+  string              sub5         = 24;
+  string              external_id  = 25;
+  map<string, string> extra_params = 26;
+
+  string     country         = 30;
+  string     region          = 31;
+  string     timezone        = 32;
+  string     isp             = 33;
+  DeviceType device_type     = 34;
+  string     device          = 35;
+  string     os              = 36;
+  string     os_version      = 37;
+  string     browser         = 38;
+  string     browser_version = 39;
+  bool       is_bot          = 40;
+  bool       is_unique       = 41;
+}
+
+message ClickServiceListRequest {
+  crm.ListOptions options = 1;
+}
+
+message ClickServiceListResponse {
+  repeated Click   clicks = 1;
+  crm.ListMetadata meta   = 2;
+}
+
+message Macro {
+  string name        = 1;
+  string description = 2;
+  string group       = 3; // готовая ru-подпись группы (из MacroGroup.String() на бэке)
+}
+
+message ClickServiceListMacrosRequest {}
+
+message ClickServiceListMacrosResponse {
+  repeated Macro macros = 1;
+}
+
+service ClickService {
+  rpc List(ClickServiceListRequest) returns (ClickServiceListResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  };
+  rpc ListMacros(ClickServiceListMacrosRequest) returns (ClickServiceListMacrosResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  };
+}
